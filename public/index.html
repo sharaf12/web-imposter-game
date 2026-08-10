@@ -36,140 +36,153 @@
 
 <style>
   :root {
-    --bg: #0f1220;
-    --panel: #1a1e33;
-    --panel-light: #242a47;
-    --text: #eef0fa;
-    --muted: #9aa1c4;
-    --accent: #7c5cff;
-    --accent-2: #ff5c8a;
-    --good: #3ddc97;
-    --bad: #ff5c5c;
-    --gold: #ffc94d;
-    --radius: 14px;
+    --bg: #101014;
+    --panel: #17171c;
+    --panel-2: #1e1e25;
+    --border: #2a2a32;
+    --text: #e8e8ec;
+    --muted: #85858f;
+    --accent: #6366f1;
+    --good: #34d399;
+    --bad: #f87171;
+    --gold: #d4a72c;
+    --radius: 8px;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     min-height: 100vh;
-    background: radial-gradient(circle at top, #1c2140, var(--bg) 60%);
+    background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     display: flex;
     justify-content: center;
-    padding: 24px 16px;
+    padding: 20px 16px 48px;
   }
-  .wrap { width: 100%; max-width: 480px; position: relative; }
+  .wrap { width: 100%; max-width: 420px; position: relative; }
   h1 {
     text-align: center;
-    font-size: 1.8rem;
-    margin-bottom: 4px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 4px 0 2px;
+    color: var(--text);
   }
-  .subtitle { text-align: center; color: var(--muted); margin-bottom: 24px; font-size: 0.9rem; }
+  .subtitle { text-align: center; color: var(--muted); margin-bottom: 20px; font-size: 0.85rem; }
   .card {
     background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 20px;
-    margin-bottom: 16px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    padding: 18px;
+    margin-bottom: 12px;
   }
-  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+  label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
   input {
     width: 100%;
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid #333a5c;
-    background: var(--panel-light);
+    padding: 11px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--panel-2);
     color: var(--text);
-    font-size: 1rem;
-    margin-bottom: 14px;
+    font-size: 0.95rem;
+    margin-bottom: 12px;
   }
-  input:focus { outline: 2px solid var(--accent); }
+  input:focus { outline: none; border-color: var(--accent); }
   button {
     width: 100%;
-    padding: 13px;
-    border-radius: 10px;
-    border: none;
-    font-size: 1rem;
+    padding: 11px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
     background: var(--accent);
     color: white;
-    transition: transform 0.1s ease, opacity 0.1s ease;
+    transition: background 0.12s ease, border-color 0.12s ease;
   }
-  button:hover { opacity: 0.92; }
-  button:active { transform: scale(0.98); }
-  button.secondary { background: var(--panel-light); color: var(--text); border: 1px solid #333a5c; }
+  button:hover { background: #5457d6; }
+  button:active { background: #4749c2; }
+  button.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+  button.secondary:hover { background: var(--panel-2); }
   button.danger { background: var(--bad); }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  .row { display: flex; gap: 10px; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button:disabled:hover { background: var(--accent); }
+  .row { display: flex; gap: 8px; }
   .row > * { flex: 1; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-  .tabs button { background: var(--panel-light); color: var(--muted); }
-  .tabs button.active { background: var(--accent); color: white; }
-  .error { color: var(--bad); font-size: 0.85rem; margin: -8px 0 12px; min-height: 1em; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .tabs button {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 8px 4px;
+  }
+  .tabs button:hover { background: transparent; color: var(--text); }
+  .tabs button.active { color: var(--text); border-bottom-color: var(--accent); }
+  .error { color: var(--bad); font-size: 0.82rem; margin: -6px 0 12px; min-height: 1em; }
   .room-code {
     text-align: center;
-    font-size: 2rem;
-    letter-spacing: 6px;
+    font-size: 1.7rem;
+    letter-spacing: 4px;
     font-weight: 700;
-    margin: 8px 0 4px;
-    color: var(--accent);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    margin: 4px 0 2px;
+    color: var(--text);
   }
-  .room-code-label { text-align: center; color: var(--muted); font-size: 0.8rem; margin-bottom: 16px; }
+  .room-code-label { text-align: center; color: var(--muted); font-size: 0.78rem; margin-bottom: 14px; }
   ul.players { list-style: none; padding: 0; margin: 0; }
   ul.players li {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 12px;
-    background: var(--panel-light);
-    border-radius: 10px;
-    margin-bottom: 8px;
-    font-size: 0.95rem;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
   }
-  ul.players li.disconnected { opacity: 0.45; }
+  ul.players li:last-child { border-bottom: none; }
+  ul.players li.disconnected { opacity: 0.4; }
   .player-name { display: flex; align-items: center; gap: 8px; }
-  .avatar { font-size: 1.2rem; }
+  .avatar { font-size: 1.05rem; }
   .badge {
-    font-size: 0.7rem;
-    background: var(--accent);
-    padding: 2px 8px;
-    border-radius: 20px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
     margin-left: 8px;
   }
-  .badge.gold { background: var(--gold); color: #3a2c00; }
-  .score { color: var(--muted); font-size: 0.85rem; }
+  .badge.gold { color: var(--gold); border-color: var(--gold); }
+  .score { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
   .word-card {
     text-align: center;
-    padding: 36px 20px;
+    padding: 32px 20px;
   }
   .word-card .category-tag {
     display: inline-block;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: var(--muted);
-    background: var(--panel-light);
-    padding: 3px 10px;
+    border: 1px solid var(--border);
+    padding: 2px 9px;
     border-radius: 20px;
     margin-bottom: 12px;
   }
   .word-card .role {
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: 0.08em;
     color: var(--muted);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .word-card .word {
-    font-size: 2.4rem;
+    font-size: 2.1rem;
     font-weight: 700;
     word-break: break-word;
   }
-  .word-card.imposter .word { font-size: 1.3rem; color: var(--accent-2); }
+  .word-card.imposter .word { font-size: 1.15rem; font-weight: 500; color: var(--text); }
   .word-card.crew .word { color: var(--good); }
   .word-card { position: relative; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   .word-card .word,
@@ -185,65 +198,74 @@
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     border-radius: var(--radius);
     background: var(--panel);
     cursor: pointer;
   }
   .word-card.revealed .reveal-overlay { display: none; }
-  .reveal-overlay .icon { font-size: 1.6rem; }
-  .reveal-overlay .label { color: var(--muted); font-size: 0.85rem; }
-  .hint { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
+  .reveal-overlay .icon { font-size: 1.3rem; opacity: 0.7; }
+  .reveal-overlay .label { color: var(--muted); font-size: 0.82rem; }
+  .hint { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 12px; }
   .timer {
     text-align: center;
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--accent);
-    margin-bottom: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
     font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
   }
   .timer.low { color: var(--bad); }
   .vote-btn {
     width: 100%;
     text-align: left;
-    padding: 12px 14px;
-    margin-bottom: 8px;
-    background: var(--panel-light);
+    padding: 11px 12px;
+    margin-bottom: 6px;
+    background: var(--panel-2);
     color: var(--text);
-    border: 1px solid #333a5c;
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     font-weight: 500;
     display: flex;
     align-items: center;
     gap: 8px;
   }
-  .vote-btn.selected { border-color: var(--accent); background: rgba(124,92,255,0.25); }
-  .reveal-name { font-size: 1.6rem; font-weight: 700; text-align: center; margin: 6px 0; }
-  .reveal-result { text-align: center; font-weight: 700; padding: 8px; border-radius: 10px; margin-bottom: 12px; }
-  .reveal-result.win { background: rgba(61,220,151,0.15); color: var(--good); }
-  .reveal-result.loss { background: rgba(255,92,92,0.15); color: var(--bad); }
-  .vote-log { font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+  .vote-btn:hover { border-color: var(--muted); }
+  .vote-btn.selected { border-color: var(--accent); background: rgba(99,102,241,0.12); }
+  .reveal-name { font-size: 1.3rem; font-weight: 700; text-align: center; margin: 4px 0; }
+  .reveal-result { text-align: center; font-weight: 600; padding: 8px; border-radius: var(--radius); margin-bottom: 12px; border: 1px solid; }
+  .reveal-result.win { background: rgba(52,211,153,0.08); color: var(--good); border-color: rgba(52,211,153,0.3); }
+  .reveal-result.loss { background: rgba(248,113,113,0.08); color: var(--bad); border-color: rgba(248,113,113,0.3); }
+  .vote-log { font-size: 0.82rem; color: var(--muted); margin-top: 10px; }
   .vote-log div { padding: 2px 0; }
   .hidden { display: none; }
   .center { text-align: center; }
   .muted { color: var(--muted); font-size: 0.85rem; }
-  .guess-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid #333a5c; }
-  .guess-result { text-align: center; font-weight: 600; padding: 8px; border-radius: 10px; margin-top: 10px; }
-  .guess-result.correct { background: rgba(61,220,151,0.15); color: var(--good); }
-  .guess-result.wrong { background: rgba(255,92,92,0.15); color: var(--bad); }
+  .guess-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .guess-result { text-align: center; font-weight: 600; padding: 8px; border-radius: var(--radius); margin-top: 10px; border: 1px solid; }
+  .guess-result.correct { background: rgba(52,211,153,0.08); color: var(--good); border-color: rgba(52,211,153,0.3); }
+  .guess-result.wrong { background: rgba(248,113,113,0.08); color: var(--bad); border-color: rgba(248,113,113,0.3); }
   #confetti-canvas {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 50;
   }
+
+  @media (min-width: 640px) {
+    body { padding: 48px 16px; }
+    .wrap { max-width: 460px; }
+    h1 { font-size: 1.6rem; }
+    .card { padding: 22px; }
+  }
 </style>
 </head>
 <body>
 <canvas id="confetti-canvas" class="hidden"></canvas>
 <div class="wrap">
-  <h1>🎭 Imposter</h1>
-  <div class="subtitle">Everyone gets a word. One sneaky imposter doesn't. Find them!</div>
+  <h1>Imposter</h1>
+  <div class="subtitle">One player doesn't get the word. Find them.</div>
 
   <!-- HOME -->
   <div id="screen-home">
@@ -277,8 +299,8 @@
       <div class="room-code" id="lobby-code">----</div>
       <div class="room-code-label">Share this code with friends</div>
       <div class="row" style="margin-bottom:16px">
-        <button class="secondary" id="btn-copy-code">📋 Copy Code</button>
-        <button class="secondary" id="btn-copy-link">🔗 Copy Invite Link</button>
+        <button class="secondary" id="btn-copy-code">Copy code</button>
+        <button class="secondary" id="btn-copy-link">Copy invite link</button>
       </div>
       <ul class="players" id="lobby-players"></ul>
       <div class="error" id="lobby-error"></div>
@@ -289,10 +311,9 @@
 
   <!-- PLAYING (word reveal) -->
   <div id="screen-playing" class="hidden">
-    <div class="timer" id="round-timer">⏱ --:--</div>
+    <div class="timer" id="round-timer">--:--</div>
     <div class="card word-card" id="word-card">
       <div class="reveal-overlay" id="word-overlay">
-        <div class="icon">🤫</div>
         <div class="label">Press &amp; hold to reveal</div>
       </div>
       <div class="category-tag" id="word-category">Category</div>
@@ -468,17 +489,16 @@ $('btn-start').onclick = () => {
   });
 };
 
-$('btn-copy-code').onclick = () => copyText(currentRoom.code, 'btn-copy-code', '📋 Copy Code');
+$('btn-copy-code').onclick = () => copyText(currentRoom.code, 'btn-copy-code', 'Copy code');
 $('btn-copy-link').onclick = () => {
   const link = `${window.location.origin}${window.location.pathname}?room=${currentRoom.code}`;
-  copyText(link, 'btn-copy-link', '🔗 Copy Invite Link');
+  copyText(link, 'btn-copy-link', 'Copy invite link');
 };
 function copyText(text, btnId, resetLabel) {
   navigator.clipboard.writeText(text).then(() => {
     const btn = $(btnId);
-    const original = btn.textContent;
-    btn.textContent = '✅ Copied!';
-    setTimeout(() => { btn.textContent = resetLabel || original; }, 1500);
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = resetLabel; }, 1500);
   }).catch(() => {
     prompt('Copy this:', text);
   });
@@ -503,7 +523,7 @@ function startRoundTimer(roundEndsAt) {
   function tick() {
     const msLeft = roundEndsAt - Date.now();
     if (msLeft <= 0) {
-      el.textContent = "⏱ Time's up!";
+      el.textContent = "Time's up";
       el.classList.add('low');
       clearInterval(timerInterval);
       return;
@@ -511,7 +531,7 @@ function startRoundTimer(roundEndsAt) {
     const secs = Math.ceil(msLeft / 1000);
     const m = Math.floor(secs / 60);
     const s = secs % 60;
-    el.textContent = `⏱ ${m}:${String(s).padStart(2, '0')}`;
+    el.textContent = `${m}:${String(s).padStart(2, '0')}`;
     el.classList.toggle('low', secs <= 10);
   }
   tick();
@@ -589,11 +609,11 @@ socket.on('game:reveal', (data) => {
   lastRevealData = data;
   const resultEl = $('reveal-result');
   if (data.imposterCaught) {
-    resultEl.textContent = 'The crew caught the imposter! 🎉';
+    resultEl.textContent = 'The crew caught the imposter';
     resultEl.className = 'reveal-result win';
     launchConfetti();
   } else {
-    resultEl.textContent = 'The imposter got away! 😈';
+    resultEl.textContent = 'The imposter got away';
     resultEl.className = 'reveal-result loss';
   }
   $('reveal-imposter-name').textContent = `${avatarFor(data.imposterName)} ${data.imposterName}`;
@@ -639,7 +659,7 @@ socket.on('game:imposterGuessResult', ({ guess, correct, word }) => {
   const resEl = $('guess-result');
   resEl.classList.remove('hidden');
   if (correct) {
-    resEl.textContent = `Correct! "${guess}" — the imposter steals a point back. 🕵️`;
+    resEl.textContent = `Correct — "${guess}". The imposter steals a point back.`;
     resEl.className = 'guess-result correct';
     launchConfetti();
   } else {
@@ -656,7 +676,7 @@ function renderRevealFooter() {
   const topScore = sorted.length ? (sorted[0].score || 0) : 0;
   sorted.forEach(p => {
     const li = document.createElement('li');
-    const lead = topScore > 0 && (p.score || 0) === topScore ? '<span class="badge gold">🏆 LEAD</span>' : '';
+    const lead = topScore > 0 && (p.score || 0) === topScore ? '<span class="badge gold">Lead</span>' : '';
     li.innerHTML = `<span class="player-name"><span class="avatar">${avatarFor(p.name)}</span>${escapeHtml(p.name)}${lead}</span><span class="score">${p.score || 0} pts</span>`;
     board.appendChild(li);
   });
