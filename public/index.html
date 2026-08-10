@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Imposter — Word Game</title>
+<style>
+  :root {
+    --bg: #0f1220;
+    --panel: #1a1e33;
+    --panel-light: #242a47;
+    --text: #eef0fa;
+    --muted: #9aa1c4;
+    --accent: #7c5cff;
+    --accent-2: #ff5c8a;
+    --good: #3ddc97;
+    --bad: #ff5c5c;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #1c2140, var(--bg) 60%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .wrap { width: 100%; max-width: 480px; }
+  h1 {
+    text-align: center;
+    font-size: 1.8rem;
+    margin-bottom: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle { text-align: center; color: var(--muted); margin-bottom: 24px; font-size: 0.9rem; }
+  .card {
+    background: var(--panel);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+  input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #333a5c;
+    background: var(--panel-light);
+    color: var(--text);
+    font-size: 1rem;
+    margin-bottom: 14px;
+  }
+  input:focus { outline: 2px solid var(--accent); }
+  button {
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--accent);
+    color: white;
+    transition: transform 0.1s ease, opacity 0.1s ease;
+  }
+  button:hover { opacity: 0.92; }
+  button:active { transform: scale(0.98); }
+  button.secondary { background: var(--panel-light); color: var(--text); border: 1px solid #333a5c; }
+  button.danger { background: var(--bad); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tabs button { background: var(--panel-light); color: var(--muted); }
+  .tabs button.active { background: var(--accent); color: white; }
+  .error { color: var(--bad); font-size: 0.85rem; margin: -8px 0 12px; min-height: 1em; }
+  .room-code {
+    text-align: center;
+    font-size: 2rem;
+    letter-spacing: 6px;
+    font-weight: 700;
+    margin: 8px 0 4px;
+    color: var(--accent);
+  }
+  .room-code-label { text-align: center; color: var(--muted); font-size: 0.8rem; margin-bottom: 16px; }
+  ul.players { list-style: none; padding: 0; margin: 0; }
+  ul.players li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--panel-light);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+  ul.players li.disconnected { opacity: 0.45; }
+  .badge {
+    font-size: 0.7rem;
+    background: var(--accent);
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 8px;
+  }
+  .score { color: var(--muted); font-size: 0.85rem; }
+  .word-card {
+    text-align: center;
+    padding: 36px 20px;
+  }
+  .word-card .role {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .word-card .word {
+    font-size: 2.4rem;
+    font-weight: 700;
+    word-break: break-word;
+  }
+  .word-card.imposter .word { color: var(--accent-2); }
+  .word-card.crew .word { color: var(--good); }
+  .hint { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
+  .vote-btn {
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    background: var(--panel-light);
+    color: var(--text);
+    border: 1px solid #333a5c;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .vote-btn.selected { border-color: var(--accent); background: rgba(124,92,255,0.25); }
+  .reveal-name { font-size: 1.6rem; font-weight: 700; text-align: center; margin: 6px 0; }
+  .reveal-result { text-align: center; font-weight: 700; padding: 8px; border-radius: 10px; margin-bottom: 12px; }
+  .reveal-result.win { background: rgba(61,220,151,0.15); color: var(--good); }
+  .reveal-result.loss { background: rgba(255,92,92,0.15); color: var(--bad); }
+  .vote-log { font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+  .vote-log div { padding: 2px 0; }
+  .hidden { display: none; }
+  .center { text-align: center; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎭 Imposter</h1>
+  <div class="subtitle">Everyone gets a word. One player gets a sneaky related one. Find the imposter.</div>
+
+  <!-- HOME -->
+  <div id="screen-home">
+    <div class="card">
+      <div class="tabs">
+        <button id="tab-create" class="active">Create Room</button>
+        <button id="tab-join">Join Room</button>
+      </div>
+
+      <div id="pane-create">
+        <label for="create-name">Your name</label>
+        <input id="create-name" maxlength="20" placeholder="e.g. Alex" />
+        <div class="error" id="create-error"></div>
+        <button id="btn-create">Create Room</button>
+      </div>
+
+      <div id="pane-join" class="hidden">
+        <label for="join-name">Your name</label>
+        <input id="join-name" maxlength="20" placeholder="e.g. Alex" />
+        <label for="join-code">Room code</label>
+        <input id="join-code" maxlength="4" placeholder="e.g. QK3M" style="text-transform:uppercase" />
+        <div class="error" id="join-error"></div>
+        <button id="btn-join">Join Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOBBY -->
+  <div id="screen-lobby" class="hidden">
+    <div class="card">
+      <div class="room-code" id="lobby-code">----</div>
+      <div class="room-code-label">Share this code with friends</div>
+      <ul class="players" id="lobby-players"></ul>
+      <div class="error" id="lobby-error"></div>
+      <button id="btn-start" class="hidden">Start Game</button>
+      <div id="lobby-wait" class="hint hidden">Waiting for the host to start…</div>
+    </div>
+  </div>
+
+  <!-- PLAYING (word reveal) -->
+  <div id="screen-playing" class="hidden">
+    <div class="card word-card" id="word-card">
+      <div class="role" id="word-role">Your word</div>
+      <div class="word" id="word-text">—</div>
+    </div>
+    <div class="hint">Take turns describing your word out loud without saying it. Spot the imposter — then open voting.</div>
+    <div class="card">
+      <ul class="players" id="playing-players"></ul>
+      <button id="btn-open-voting" class="hidden">Open Voting</button>
+      <div id="playing-wait" class="hint hidden">Discuss out loud. The host will open voting when ready.</div>
+    </div>
+  </div>
+
+  <!-- VOTING -->
+  <div id="screen-voting" class="hidden">
+    <div class="card">
+      <h3 class="center" style="margin-top:0">Who is the imposter?</h3>
+      <div id="vote-list"></div>
+      <div class="hint" id="vote-progress"></div>
+    </div>
+  </div>
+
+  <!-- REVEAL -->
+  <div id="screen-reveal" class="hidden">
+    <div class="card">
+      <div class="reveal-result" id="reveal-result"></div>
+      <div class="center muted">The imposter was</div>
+      <div class="reveal-name" id="reveal-imposter-name"></div>
+      <div class="center muted" id="reveal-words"></div>
+      <div class="vote-log" id="reveal-votes"></div>
+    </div>
+    <div class="card" id="scoreboard-card">
+      <h3 style="margin-top:0">Scoreboard</h3>
+      <ul class="players" id="scoreboard"></ul>
+    </div>
+    <button id="btn-next-round" class="hidden">Back to Lobby</button>
+    <div id="reveal-wait" class="hint hidden">Waiting for the host…</div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let myId = null;
+let currentRoom = null;
+let selectedVoteTarget = null;
+
+const $ = (id) => document.getElementById(id);
+const show = (id) => $(id).classList.remove('hidden');
+const hide = (id) => $(id).classList.add('hidden');
+
+function showScreen(name) {
+  ['home','lobby','playing','voting','reveal'].forEach(s => {
+    $('screen-' + s).classList.toggle('hidden', s !== name);
+  });
+}
+
+// ---- Tabs ----
+$('tab-create').onclick = () => {
+  $('tab-create').classList.add('active');
+  $('tab-join').classList.remove('active');
+  show('pane-create'); hide('pane-join');
+};
+$('tab-join').onclick = () => {
+  $('tab-join').classList.add('active');
+  $('tab-create').classList.remove('active');
+  show('pane-join'); hide('pane-create');
+};
+
+// ---- Create / Join ----
+$('btn-create').onclick = () => {
+  const name = $('create-name').value.trim();
+  $('create-error').textContent = '';
+  socket.emit('room:create', { name }, (res) => {
+    if (res.error) { $('create-error').textContent = res.error; return; }
+    myId = socket.id;
+    currentRoom = res.room;
+    renderLobby();
+  });
+};
+
+$('btn-join').onclick = () => {
+  const name = $('join-name').value.trim();
+  const code = $('join-code').value.trim().toUpperCase();
+  $('join-error').textContent = '';
+  socket.emit('room:join', { name, code }, (res) => {
+    if (res.error) { $('join-error').textContent = res.error; return; }
+    myId = socket.id;
+    currentRoom = res.room;
+    renderLobby();
+  });
+};
+
+// ---- Room updates ----
+socket.on('room:update', (room) => {
+  currentRoom = room;
+  myId = socket.id;
+  switch (room.state) {
+    case 'lobby': renderLobby(); break;
+    case 'playing': renderPlayingList(); break;
+    case 'voting': renderVoting(); break;
+    case 'reveal': renderRevealFooter(); break;
+  }
+});
+
+function isHost() {
+  return currentRoom && currentRoom.hostId === myId;
+}
+
+function renderLobby() {
+  showScreen('lobby');
+  $('lobby-code').textContent = currentRoom.code;
+  const list = $('lobby-players');
+  list.innerHTML = '';
+  currentRoom.players.forEach(p => {
+    const li = document.createElement('li');
+    if (!p.connected) li.classList.add('disconnected');
+    li.innerHTML = `<span>${escapeHtml(p.name)}${p.id === currentRoom.hostId ? '<span class="badge">HOST</span>' : ''}</span>`;
+    list.appendChild(li);
+  });
+  $('lobby-error').textContent = '';
+  const enough = currentRoom.players.filter(p => p.connected).length >= 3;
+  if (isHost()) {
+    show('btn-start'); hide('lobby-wait');
+    $('btn-start').disabled = !enough;
+    $('btn-start').textContent = enough ? 'Start Game' : 'Need at least 3 players';
+  } else {
+    hide('btn-start'); show('lobby-wait');
+  }
+}
+
+$('btn-start').onclick = () => {
+  socket.emit('game:start', {}, (res) => {
+    if (res && res.error) $('lobby-error').textContent = res.error;
+  });
+};
+
+// ---- Playing ----
+socket.on('game:yourWord', ({ word, isImposter }) => {
+  showScreen('playing');
+  const card = $('word-card');
+  card.classList.remove('imposter', 'crew');
+  card.classList.add(isImposter ? 'imposter' : 'crew');
+  $('word-role').textContent = isImposter ? "You're the imposter — your word" : 'Your word';
+  $('word-text').textContent = word;
+  renderPlayingList();
+});
+
+function renderPlayingList() {
+  if (!currentRoom || currentRoom.state !== 'playing') return;
+  showScreen('playing');
+  const list = $('playing-players');
+  list.innerHTML = '';
+  currentRoom.players.forEach(p => {
+    const li = document.createElement('li');
+    if (!p.connected) li.classList.add('disconnected');
+    li.innerHTML = `<span>${escapeHtml(p.name)}${p.id === currentRoom.hostId ? '<span class="badge">HOST</span>' : ''}</span>`;
+    list.appendChild(li);
+  });
+  if (isHost()) { show('btn-open-voting'); hide('playing-wait'); }
+  else { hide('btn-open-voting'); show('playing-wait'); }
+}
+
+$('btn-open-voting').onclick = () => {
+  socket.emit('game:openVoting', {}, () => {});
+};
+
+// ---- Voting ----
+function renderVoting() {
+  showScreen('voting');
+  selectedVoteTarget = null;
+  const list = $('vote-list');
+  list.innerHTML = '';
+  currentRoom.players.filter(p => p.connected).forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'vote-btn';
+    btn.textContent = p.name + (p.id === myId ? ' (you)' : '');
+    btn.onclick = () => {
+      selectedVoteTarget = p.id;
+      Array.from(list.children).forEach(c => c.classList.remove('selected'));
+      btn.classList.add('selected');
+      socket.emit('game:vote', { targetId: p.id }, (res) => {
+        if (res && res.error) alert(res.error);
+      });
+    };
+    list.appendChild(btn);
+  });
+  $('vote-progress').textContent = 'Cast your vote — waiting on everyone…';
+}
+
+socket.on('game:voteProgress', ({ voted, total }) => {
+  const el = $('vote-progress');
+  if (el) el.textContent = `${voted} / ${total} votes in…`;
+});
+
+// ---- Reveal ----
+socket.on('game:reveal', (data) => {
+  showScreen('reveal');
+  const resultEl = $('reveal-result');
+  if (data.imposterCaught) {
+    resultEl.textContent = 'The crew caught the imposter! 🎉';
+    resultEl.className = 'reveal-result win';
+  } else {
+    resultEl.textContent = 'The imposter got away! 😈';
+    resultEl.className = 'reveal-result loss';
+  }
+  $('reveal-imposter-name').textContent = data.imposterName;
+  $('reveal-words').textContent = `Crew word: "${data.wordPair[0]}"  ·  Imposter word: "${data.wordPair[1]}"`;
+  const votesEl = $('reveal-votes');
+  votesEl.innerHTML = '';
+  data.votes.forEach(v => {
+    const d = document.createElement('div');
+    d.textContent = `${v.voter} voted ${v.target}`;
+    votesEl.appendChild(d);
+  });
+  renderRevealFooter();
+});
+
+function renderRevealFooter() {
+  if (!currentRoom || currentRoom.state !== 'reveal') return;
+  const board = $('scoreboard');
+  board.innerHTML = '';
+  const sorted = [...currentRoom.players].sort((a, b) => (b.score || 0) - (a.score || 0));
+  sorted.forEach(p => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="score">${p.score || 0} pts</span>`;
+    board.appendChild(li);
+  });
+  if (isHost()) { show('btn-next-round'); hide('reveal-wait'); }
+  else { hide('btn-next-round'); show('reveal-wait'); }
+}
+
+$('btn-next-round').onclick = () => {
+  socket.emit('game:nextRound', {}, () => {});
+};
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>
