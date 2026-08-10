@@ -166,7 +166,11 @@ io.on('connection', (socket) => {
     room.votes.set(socket.id, targetId);
     io.to(room.code).emit('game:voteProgress', {
       voted: room.votes.size,
-      total: connectedPlayers(room).length
+      total: connectedPlayers(room).length,
+      liveVotes: Array.from(room.votes.entries()).map(([voterId, tId]) => ({
+        voter: room.players.get(voterId) ? room.players.get(voterId).name : 'Unknown',
+        target: room.players.get(tId) ? room.players.get(tId).name : 'Unknown'
+      }))
     });
     cb && cb({ ok: true });
 

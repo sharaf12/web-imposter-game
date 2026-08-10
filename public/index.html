@@ -128,6 +128,26 @@
   }
   .word-card.imposter .word { color: var(--accent-2); }
   .word-card.crew .word { color: var(--good); }
+  .word-card { position: relative; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .word-card .word,
+  .word-card .role { visibility: hidden; }
+  .word-card.revealed .word,
+  .word-card.revealed .role { visibility: visible; }
+  .reveal-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+    border-radius: var(--radius);
+    background: var(--panel);
+    cursor: pointer;
+  }
+  .word-card.revealed .reveal-overlay { display: none; }
+  .reveal-overlay .icon { font-size: 1.6rem; }
+  .reveal-overlay .label { color: var(--muted); font-size: 0.85rem; }
   .hint { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
   .vote-btn {
     width: 100%;
@@ -198,6 +218,10 @@
   <!-- PLAYING (word reveal) -->
   <div id="screen-playing" class="hidden">
     <div class="card word-card" id="word-card">
+      <div class="reveal-overlay" id="word-overlay">
+        <div class="icon">🤫</div>
+        <div class="label">Press &amp; hold to reveal</div>
+      </div>
       <div class="role" id="word-role">Your word</div>
       <div class="word" id="word-text">—</div>
     </div>
@@ -215,6 +239,7 @@
       <h3 class="center" style="margin-top:0">Who is the imposter?</h3>
       <div id="vote-list"></div>
       <div class="hint" id="vote-progress"></div>
+      <div class="vote-log" id="live-votes"></div>
     </div>
   </div>
 
@@ -337,12 +362,24 @@ $('btn-start').onclick = () => {
 socket.on('game:yourWord', ({ word, isImposter }) => {
   showScreen('playing');
   const card = $('word-card');
-  card.classList.remove('imposter', 'crew');
+  card.classList.remove('imposter', 'crew', 'revealed');
   card.classList.add(isImposter ? 'imposter' : 'crew');
   $('word-role').textContent = isImposter ? "You're the imposter — your word" : 'Your word';
   $('word-text').textContent = word;
   renderPlayingList();
 });
+
+// ---- Hold-to-reveal word ----
+(() => {
+  const card = $('word-card');
+  const overlay = $('word-overlay');
+  const revealOn = (e) => { e.preventDefault(); card.classList.add('revealed'); };
+  const revealOff = () => card.classList.remove('revealed');
+  overlay.addEventListener('pointerdown', revealOn);
+  overlay.addEventListener('pointerup', revealOff);
+  overlay.addEventListener('pointerleave', revealOff);
+  overlay.addEventListener('pointercancel', revealOff);
+})();
 
 function renderPlayingList() {
   if (!currentRoom || currentRoom.state !== 'playing') return;
@@ -384,11 +421,21 @@ function renderVoting() {
     list.appendChild(btn);
   });
   $('vote-progress').textContent = 'Cast your vote — waiting on everyone…';
+  $('live-votes').innerHTML = '';
 }
 
-socket.on('game:voteProgress', ({ voted, total }) => {
+socket.on('game:voteProgress', ({ voted, total, liveVotes }) => {
   const el = $('vote-progress');
   if (el) el.textContent = `${voted} / ${total} votes in…`;
+  const log = $('live-votes');
+  if (log && liveVotes) {
+    log.innerHTML = '';
+    liveVotes.forEach(v => {
+      const d = document.createElement('div');
+      d.textContent = `${v.voter} voted ${v.target}`;
+      log.appendChild(d);
+    });
+  }
 });
 
 // ---- Reveal ----
