@@ -10,11 +10,15 @@ const io = new Server(server);
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+const ROUND_SECONDS = 75;
+
 // rooms keyed by 4-letter code
 // room = {
 //   code, hostId, state: 'lobby'|'playing'|'voting'|'reveal',
 //   players: Map(id -> { id, name, connected }),
-//   imposterId, wordPair, votes: Map(voterId -> targetId), usedWordIndexes: Set
+//   imposterId, wordPair, votes: Map(voterId -> targetId), usedWordIndexes: Set,
+//   imposterHistory: Set(ids already been imposter), roundEndsAt, timerHandle,
+//   lastImposterCaught, guessSubmitted
 // }
 const rooms = new Map();
 
@@ -77,6 +81,32 @@ function reassignHostIfNeeded(room) {
   room.hostId = next ? next.id : null;
 }
 
+function pickImposter(room, players) {
+  if (!room.imposterHistory) room.imposterHistory = new Set();
+  let candidates = players.filter(p => !room.imposterHistory.has(p.id));
+  if (candidates.length === 0) {
+    room.imposterHistory.clear();
+    candidates = players;
+  }
+  const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+  room.imposterHistory.add(chosen.id);
+  return chosen.id;
+}
+
+function clearRoundTimer(room) {
+  if (room.timerHandle) {
+    clearTimeout(room.timerHandle);
+    room.timerHandle = null;
+  }
+}
+
+function openVoting(room) {
+  clearRoundTimer(room);
+  room.state = 'voting';
+  room.votes = new Map();
+  broadcastRoom(room);
+}
+
 io.on('connection', (socket) => {
   socket.on('room:create', ({ name }, cb) => {
     name = (name || '').trim().slice(0, 20);
@@ -91,7 +121,12 @@ io.on('connection', (socket) => {
       imposterId: null,
       wordPair: null,
       votes: new Map(),
-      usedWordIndexes: new Set()
+      usedWordIndexes: new Set(),
+      imposterHistory: new Set(),
+      timerHandle: null,
+      roundEndsAt: null,
+      lastImposterCaught: false,
+      guessSubmitted: false
     };
     room.players.set(socket.id, { id: socket.id, name, connected: true, score: 0 });
     rooms.set(code, room);
@@ -129,17 +164,28 @@ io.on('connection', (socket) => {
     if (players.length < 3) return cb && cb({ error: 'Need at least 3 players.' });
 
     room.wordPair = pickWordPair(room);
-    room.imposterId = players[Math.floor(Math.random() * players.length)].id;
+    room.imposterId = pickImposter(room, players);
     room.state = 'playing';
     room.votes = new Map();
+    room.guessSubmitted = false;
+    room.roundEndsAt = Date.now() + ROUND_SECONDS * 1000;
 
     players.forEach(p => {
       const isImposter = p.id === room.imposterId;
       io.to(p.id).emit('game:yourWord', {
-        word: isImposter ? null : room.wordPair[0],
-        isImposter
+        word: isImposter ? null : room.wordPair.crew,
+        isImposter,
+        category: room.wordPair.category,
+        roundSeconds: ROUND_SECONDS,
+        roundEndsAt: room.roundEndsAt
       });
     });
+
+    clearRoundTimer(room);
+    room.timerHandle = setTimeout(() => {
+      const r = rooms.get(room.code);
+      if (r && r.state === 'playing') openVoting(r);
+    }, ROUND_SECONDS * 1000);
 
     cb && cb({ ok: true });
     broadcastRoom(room);
@@ -150,10 +196,8 @@ io.on('connection', (socket) => {
     if (!room) return cb && cb({ error: 'Room not found.' });
     if (socket.id !== room.hostId) return cb && cb({ error: 'Only the host can open voting.' });
     if (room.state !== 'playing') return cb && cb({ error: 'Not in the right state.' });
-    room.state = 'voting';
-    room.votes = new Map();
+    openVoting(room);
     cb && cb({ ok: true });
-    broadcastRoom(room);
   });
 
   socket.on('game:vote', ({ targetId }, cb) => {
@@ -182,10 +226,35 @@ io.on('connection', (socket) => {
     }
   });
 
+  socket.on('game:imposterGuess', ({ guess }, cb) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room) return cb && cb({ error: 'Room not found.' });
+    if (room.state !== 'reveal' || !room.lastImposterCaught) {
+      return cb && cb({ error: 'No guess available right now.' });
+    }
+    if (socket.id !== room.imposterId) return cb && cb({ error: 'Only the imposter can guess.' });
+    if (room.guessSubmitted) return cb && cb({ error: 'Guess already submitted.' });
+    room.guessSubmitted = true;
+
+    const correct = (guess || '').trim().toLowerCase() === room.wordPair.crew.trim().toLowerCase();
+    if (correct) {
+      const imposter = room.players.get(room.imposterId);
+      if (imposter) imposter.score = (imposter.score || 0) + 1;
+    }
+    io.to(room.code).emit('game:imposterGuessResult', {
+      guess: (guess || '').trim(),
+      correct,
+      word: room.wordPair.crew
+    });
+    cb && cb({ ok: true });
+    broadcastRoom(room);
+  });
+
   socket.on('game:nextRound', (_payload, cb) => {
     const room = rooms.get(socket.data.roomCode);
     if (!room) return cb && cb({ error: 'Room not found.' });
     if (socket.id !== room.hostId) return cb && cb({ error: 'Only the host can continue.' });
+    clearRoundTimer(room);
     room.state = 'lobby';
     room.imposterId = null;
     room.wordPair = null;
@@ -208,11 +277,13 @@ io.on('connection', (socket) => {
     } else {
       broadcastRoom(room);
     }
+    if (connectedPlayers(room).length === 0) clearRoundTimer(room);
     cleanupIfEmpty(room);
   });
 });
 
 function finishVoting(room) {
+  clearRoundTimer(room);
   const tally = new Map();
   for (const targetId of room.votes.values()) {
     tally.set(targetId, (tally.get(targetId) || 0) + 1);
@@ -232,6 +303,8 @@ function finishVoting(room) {
 
   const votedOutId = tie ? null : topId;
   const imposterCaught = votedOutId === room.imposterId;
+  room.lastImposterCaught = imposterCaught;
+  room.guessSubmitted = false;
 
   if (imposterCaught) {
     connectedPlayers(room).forEach(p => {
@@ -248,7 +321,7 @@ function finishVoting(room) {
     imposterName: room.players.get(room.imposterId) ? room.players.get(room.imposterId).name : 'Unknown',
     votedOutId,
     imposterCaught,
-    wordPair: room.wordPair,
+    wordPair: { crew: room.wordPair.crew, imposter: room.wordPair.imposter, category: room.wordPair.category },
     votes: Array.from(room.votes.entries()).map(([voterId, targetId]) => ({
       voter: room.players.get(voterId) ? room.players.get(voterId).name : 'Unknown',
       target: room.players.get(targetId) ? room.players.get(targetId).name : 'Unknown'

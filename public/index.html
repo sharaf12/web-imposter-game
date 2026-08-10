@@ -3,7 +3,37 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Imposter — Word Game</title>
+<title>Imposter — Fun Online Word Game for Friends &amp; Family</title>
+<meta name="description" content="Play Imposter free online: everyone gets a secret word, one sneaky imposter doesn't. Create a room, invite friends or family with a link, and find the imposter before time runs out. Great for kids and game night." />
+<meta name="keywords" content="imposter game, word game, party game online, spyfall style game, kids party game, family game night, online multiplayer word game" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#0f1220" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Imposter — Fun Online Word Game for Friends & Family" />
+<meta property="og:description" content="Everyone gets a secret word. One sneaky imposter doesn't. Create a room, share the link, and find the imposter before time runs out!" />
+<meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Crect width='512' height='512' rx='64' fill='%230f1220'/%3E%3Ctext x='50%25' y='58%25' font-size='280' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%8E%AD%3C/text%3E%3C/svg%3E" />
+
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Imposter — Fun Online Word Game for Friends & Family" />
+<meta name="twitter:description" content="Everyone gets a secret word. One sneaky imposter doesn't. Find them before time runs out!" />
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AD%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%230f1220'/%3E%3Ctext x='50' y='68' font-size='60' text-anchor='middle'%3E%F0%9F%8E%AD%3C/text%3E%3C/svg%3E" />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Imposter — Word Game",
+  "description": "Everyone gets a secret word. One sneaky imposter doesn't. Find the imposter before time runs out.",
+  "genre": "Party Game",
+  "playMode": "MultiPlayer",
+  "applicationCategory": "Game",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+
 <style>
   :root {
     --bg: #0f1220;
@@ -15,6 +45,7 @@
     --accent-2: #ff5c8a;
     --good: #3ddc97;
     --bad: #ff5c5c;
+    --gold: #ffc94d;
     --radius: 14px;
   }
   * { box-sizing: border-box; }
@@ -28,7 +59,7 @@
     justify-content: center;
     padding: 24px 16px;
   }
-  .wrap { width: 100%; max-width: 480px; }
+  .wrap { width: 100%; max-width: 480px; position: relative; }
   h1 {
     text-align: center;
     font-size: 1.8rem;
@@ -102,6 +133,8 @@
     font-size: 0.95rem;
   }
   ul.players li.disconnected { opacity: 0.45; }
+  .player-name { display: flex; align-items: center; gap: 8px; }
+  .avatar { font-size: 1.2rem; }
   .badge {
     font-size: 0.7rem;
     background: var(--accent);
@@ -109,10 +142,20 @@
     border-radius: 20px;
     margin-left: 8px;
   }
+  .badge.gold { background: var(--gold); color: #3a2c00; }
   .score { color: var(--muted); font-size: 0.85rem; }
   .word-card {
     text-align: center;
     padding: 36px 20px;
+  }
+  .word-card .category-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: var(--panel-light);
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
   }
   .word-card .role {
     font-size: 0.85rem;
@@ -126,13 +169,15 @@
     font-weight: 700;
     word-break: break-word;
   }
-  .word-card.imposter .word { color: var(--accent-2); }
+  .word-card.imposter .word { font-size: 1.3rem; color: var(--accent-2); }
   .word-card.crew .word { color: var(--good); }
   .word-card { position: relative; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   .word-card .word,
-  .word-card .role { visibility: hidden; }
+  .word-card .role,
+  .word-card .category-tag { visibility: hidden; }
   .word-card.revealed .word,
-  .word-card.revealed .role { visibility: visible; }
+  .word-card.revealed .role,
+  .word-card.revealed .category-tag { visibility: visible; }
   .reveal-overlay {
     position: absolute;
     inset: 0;
@@ -149,6 +194,15 @@
   .reveal-overlay .icon { font-size: 1.6rem; }
   .reveal-overlay .label { color: var(--muted); font-size: 0.85rem; }
   .hint { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
+  .timer {
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer.low { color: var(--bad); }
   .vote-btn {
     width: 100%;
     text-align: left;
@@ -159,6 +213,9 @@
     border: 1px solid #333a5c;
     border-radius: 10px;
     font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .vote-btn.selected { border-color: var(--accent); background: rgba(124,92,255,0.25); }
   .reveal-name { font-size: 1.6rem; font-weight: 700; text-align: center; margin: 6px 0; }
@@ -170,12 +227,23 @@
   .hidden { display: none; }
   .center { text-align: center; }
   .muted { color: var(--muted); font-size: 0.85rem; }
+  .guess-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid #333a5c; }
+  .guess-result { text-align: center; font-weight: 600; padding: 8px; border-radius: 10px; margin-top: 10px; }
+  .guess-result.correct { background: rgba(61,220,151,0.15); color: var(--good); }
+  .guess-result.wrong { background: rgba(255,92,92,0.15); color: var(--bad); }
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+  }
 </style>
 </head>
 <body>
+<canvas id="confetti-canvas" class="hidden"></canvas>
 <div class="wrap">
   <h1>🎭 Imposter</h1>
-  <div class="subtitle">Everyone gets a word. One player gets a sneaky related one. Find the imposter.</div>
+  <div class="subtitle">Everyone gets a word. One sneaky imposter doesn't. Find them!</div>
 
   <!-- HOME -->
   <div id="screen-home">
@@ -208,6 +276,10 @@
     <div class="card">
       <div class="room-code" id="lobby-code">----</div>
       <div class="room-code-label">Share this code with friends</div>
+      <div class="row" style="margin-bottom:16px">
+        <button class="secondary" id="btn-copy-code">📋 Copy Code</button>
+        <button class="secondary" id="btn-copy-link">🔗 Copy Invite Link</button>
+      </div>
       <ul class="players" id="lobby-players"></ul>
       <div class="error" id="lobby-error"></div>
       <button id="btn-start" class="hidden">Start Game</button>
@@ -217,11 +289,13 @@
 
   <!-- PLAYING (word reveal) -->
   <div id="screen-playing" class="hidden">
+    <div class="timer" id="round-timer">⏱ --:--</div>
     <div class="card word-card" id="word-card">
       <div class="reveal-overlay" id="word-overlay">
         <div class="icon">🤫</div>
         <div class="label">Press &amp; hold to reveal</div>
       </div>
+      <div class="category-tag" id="word-category">Category</div>
       <div class="role" id="word-role">Your word</div>
       <div class="word" id="word-text">—</div>
     </div>
@@ -229,7 +303,7 @@
     <div class="card">
       <ul class="players" id="playing-players"></ul>
       <button id="btn-open-voting" class="hidden">Open Voting</button>
-      <div id="playing-wait" class="hint hidden">Discuss out loud. The host will open voting when ready.</div>
+      <div id="playing-wait" class="hint hidden">Discuss out loud. Voting opens automatically when time's up.</div>
     </div>
   </div>
 
@@ -251,12 +325,21 @@
       <div class="reveal-name" id="reveal-imposter-name"></div>
       <div class="center muted" id="reveal-words"></div>
       <div class="vote-log" id="reveal-votes"></div>
+
+      <div class="guess-box hidden" id="guess-box">
+        <div class="center muted" id="guess-prompt">Bonus: guess the real word to steal back a point!</div>
+        <div id="guess-input-row">
+          <input id="guess-input" maxlength="30" placeholder="Type your guess…" />
+          <button id="btn-guess-submit">Submit Guess</button>
+        </div>
+        <div class="guess-result hidden" id="guess-result"></div>
+      </div>
     </div>
     <div class="card" id="scoreboard-card">
       <h3 style="margin-top:0">Scoreboard</h3>
       <ul class="players" id="scoreboard"></ul>
     </div>
-    <button id="btn-next-round" class="hidden">Back to Lobby</button>
+    <button id="btn-next-round" class="hidden">Play Again</button>
     <div id="reveal-wait" class="hint hidden">Waiting for the host…</div>
   </div>
 </div>
@@ -267,16 +350,36 @@ const socket = io();
 let myId = null;
 let currentRoom = null;
 let selectedVoteTarget = null;
+let timerInterval = null;
+let lastRevealData = null;
 
 const $ = (id) => document.getElementById(id);
 const show = (id) => $(id).classList.remove('hidden');
 const hide = (id) => $(id).classList.add('hidden');
+
+const AVATARS = ['🐵','🐶','🐱','🦊','🐼','🐸','🐧','🦁','🐯','🐨','🐰','🐷','🦄','🐙','🐝','🦉'];
+function avatarFor(name) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  return AVATARS[hash % AVATARS.length];
+}
 
 function showScreen(name) {
   ['home','lobby','playing','voting','reveal'].forEach(s => {
     $('screen-' + s).classList.toggle('hidden', s !== name);
   });
 }
+
+// ---- Prefill room code from a shared invite link (?room=CODE) ----
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const roomParam = (params.get('room') || '').toUpperCase();
+  if (roomParam) {
+    $('join-code').value = roomParam;
+    $('tab-join').click();
+    $('join-name').focus();
+  }
+})();
 
 // ---- Tabs ----
 $('tab-create').onclick = () => {
@@ -314,6 +417,9 @@ $('btn-join').onclick = () => {
   });
 };
 
+[$('create-name')].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-create').click(); }));
+[$('join-name'), $('join-code')].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-join').click(); }));
+
 // ---- Room updates ----
 socket.on('room:update', (room) => {
   currentRoom = room;
@@ -330,17 +436,21 @@ function isHost() {
   return currentRoom && currentRoom.hostId === myId;
 }
 
+function playerRow(p, extraRight) {
+  const li = document.createElement('li');
+  if (!p.connected) li.classList.add('disconnected');
+  const hostBadge = p.id === (currentRoom && currentRoom.hostId) ? '<span class="badge">HOST</span>' : '';
+  li.innerHTML = `<span class="player-name"><span class="avatar">${avatarFor(p.name)}</span>${escapeHtml(p.name)}${hostBadge}</span>`;
+  if (extraRight) li.innerHTML += extraRight;
+  return li;
+}
+
 function renderLobby() {
   showScreen('lobby');
   $('lobby-code').textContent = currentRoom.code;
   const list = $('lobby-players');
   list.innerHTML = '';
-  currentRoom.players.forEach(p => {
-    const li = document.createElement('li');
-    if (!p.connected) li.classList.add('disconnected');
-    li.innerHTML = `<span>${escapeHtml(p.name)}${p.id === currentRoom.hostId ? '<span class="badge">HOST</span>' : ''}</span>`;
-    list.appendChild(li);
-  });
+  currentRoom.players.forEach(p => list.appendChild(playerRow(p)));
   $('lobby-error').textContent = '';
   const enough = currentRoom.players.filter(p => p.connected).length >= 3;
   if (isHost()) {
@@ -358,16 +468,55 @@ $('btn-start').onclick = () => {
   });
 };
 
+$('btn-copy-code').onclick = () => copyText(currentRoom.code, 'btn-copy-code', '📋 Copy Code');
+$('btn-copy-link').onclick = () => {
+  const link = `${window.location.origin}${window.location.pathname}?room=${currentRoom.code}`;
+  copyText(link, 'btn-copy-link', '🔗 Copy Invite Link');
+};
+function copyText(text, btnId, resetLabel) {
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = $(btnId);
+    const original = btn.textContent;
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => { btn.textContent = resetLabel || original; }, 1500);
+  }).catch(() => {
+    prompt('Copy this:', text);
+  });
+}
+
 // ---- Playing ----
-socket.on('game:yourWord', ({ word, isImposter }) => {
+socket.on('game:yourWord', ({ word, isImposter, category, roundSeconds, roundEndsAt }) => {
   showScreen('playing');
   const card = $('word-card');
   card.classList.remove('imposter', 'crew', 'revealed');
   card.classList.add(isImposter ? 'imposter' : 'crew');
+  $('word-category').textContent = category || '';
   $('word-role').textContent = isImposter ? "You're the imposter" : 'Your word';
   $('word-text').textContent = isImposter ? "Listen closely and blend in — you don't get a word." : word;
   renderPlayingList();
+  startRoundTimer(roundEndsAt);
 });
+
+function startRoundTimer(roundEndsAt) {
+  if (timerInterval) clearInterval(timerInterval);
+  const el = $('round-timer');
+  function tick() {
+    const msLeft = roundEndsAt - Date.now();
+    if (msLeft <= 0) {
+      el.textContent = "⏱ Time's up!";
+      el.classList.add('low');
+      clearInterval(timerInterval);
+      return;
+    }
+    const secs = Math.ceil(msLeft / 1000);
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    el.textContent = `⏱ ${m}:${String(s).padStart(2, '0')}`;
+    el.classList.toggle('low', secs <= 10);
+  }
+  tick();
+  timerInterval = setInterval(tick, 250);
+}
 
 // ---- Hold-to-reveal word ----
 (() => {
@@ -386,12 +535,7 @@ function renderPlayingList() {
   showScreen('playing');
   const list = $('playing-players');
   list.innerHTML = '';
-  currentRoom.players.forEach(p => {
-    const li = document.createElement('li');
-    if (!p.connected) li.classList.add('disconnected');
-    li.innerHTML = `<span>${escapeHtml(p.name)}${p.id === currentRoom.hostId ? '<span class="badge">HOST</span>' : ''}</span>`;
-    list.appendChild(li);
-  });
+  currentRoom.players.forEach(p => list.appendChild(playerRow(p)));
   if (isHost()) { show('btn-open-voting'); hide('playing-wait'); }
   else { hide('btn-open-voting'); show('playing-wait'); }
 }
@@ -403,13 +547,14 @@ $('btn-open-voting').onclick = () => {
 // ---- Voting ----
 function renderVoting() {
   showScreen('voting');
+  if (timerInterval) clearInterval(timerInterval);
   selectedVoteTarget = null;
   const list = $('vote-list');
   list.innerHTML = '';
   currentRoom.players.filter(p => p.connected).forEach(p => {
     const btn = document.createElement('button');
     btn.className = 'vote-btn';
-    btn.textContent = p.name + (p.id === myId ? ' (you)' : '');
+    btn.innerHTML = `<span class="avatar">${avatarFor(p.name)}</span> ${escapeHtml(p.name)}${p.id === myId ? ' (you)' : ''}`;
     btn.onclick = () => {
       selectedVoteTarget = p.id;
       Array.from(list.children).forEach(c => c.classList.remove('selected'));
@@ -441,16 +586,18 @@ socket.on('game:voteProgress', ({ voted, total, liveVotes }) => {
 // ---- Reveal ----
 socket.on('game:reveal', (data) => {
   showScreen('reveal');
+  lastRevealData = data;
   const resultEl = $('reveal-result');
   if (data.imposterCaught) {
     resultEl.textContent = 'The crew caught the imposter! 🎉';
     resultEl.className = 'reveal-result win';
+    launchConfetti();
   } else {
     resultEl.textContent = 'The imposter got away! 😈';
     resultEl.className = 'reveal-result loss';
   }
-  $('reveal-imposter-name').textContent = data.imposterName;
-  $('reveal-words').textContent = `Crew word: "${data.wordPair[0]}"  ·  Imposter word: "${data.wordPair[1]}"`;
+  $('reveal-imposter-name').textContent = `${avatarFor(data.imposterName)} ${data.imposterName}`;
+  $('reveal-words').textContent = `Word: "${data.wordPair.crew}"  ·  Category: ${data.wordPair.category}`;
   const votesEl = $('reveal-votes');
   votesEl.innerHTML = '';
   data.votes.forEach(v => {
@@ -458,7 +605,47 @@ socket.on('game:reveal', (data) => {
     d.textContent = `${v.voter} voted ${v.target}`;
     votesEl.appendChild(d);
   });
+
+  const guessBox = $('guess-box');
+  $('guess-result').classList.add('hidden');
+  $('guess-input').value = '';
+  if (data.imposterCaught) {
+    show('guess-box');
+    if (data.imposterId === myId) {
+      $('guess-prompt').textContent = 'Bonus: guess the real word to steal back a point!';
+      show('guess-input-row');
+    } else {
+      $('guess-prompt').textContent = `Waiting for ${data.imposterName} to guess the word…`;
+      hide('guess-input-row');
+    }
+  } else {
+    hide('guess-box');
+  }
+
   renderRevealFooter();
+});
+
+$('btn-guess-submit').onclick = () => {
+  const guess = $('guess-input').value.trim();
+  if (!guess) return;
+  $('btn-guess-submit').disabled = true;
+  socket.emit('game:imposterGuess', { guess }, (res) => {
+    if (res && res.error) { alert(res.error); $('btn-guess-submit').disabled = false; }
+  });
+};
+
+socket.on('game:imposterGuessResult', ({ guess, correct, word }) => {
+  hide('guess-input-row');
+  const resEl = $('guess-result');
+  resEl.classList.remove('hidden');
+  if (correct) {
+    resEl.textContent = `Correct! "${guess}" — the imposter steals a point back. 🕵️`;
+    resEl.className = 'guess-result correct';
+    launchConfetti();
+  } else {
+    resEl.textContent = `Nope — the word was "${word}". Better luck next time!`;
+    resEl.className = 'guess-result wrong';
+  }
 });
 
 function renderRevealFooter() {
@@ -466,9 +653,11 @@ function renderRevealFooter() {
   const board = $('scoreboard');
   board.innerHTML = '';
   const sorted = [...currentRoom.players].sort((a, b) => (b.score || 0) - (a.score || 0));
+  const topScore = sorted.length ? (sorted[0].score || 0) : 0;
   sorted.forEach(p => {
     const li = document.createElement('li');
-    li.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="score">${p.score || 0} pts</span>`;
+    const lead = topScore > 0 && (p.score || 0) === topScore ? '<span class="badge gold">🏆 LEAD</span>' : '';
+    li.innerHTML = `<span class="player-name"><span class="avatar">${avatarFor(p.name)}</span>${escapeHtml(p.name)}${lead}</span><span class="score">${p.score || 0} pts</span>`;
     board.appendChild(li);
   });
   if (isHost()) { show('btn-next-round'); hide('reveal-wait'); }
@@ -483,6 +672,48 @@ function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str;
   return div.innerHTML;
+}
+
+// ---- Confetti ----
+function launchConfetti() {
+  const canvas = $('confetti-canvas');
+  canvas.classList.remove('hidden');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const colors = ['#7c5cff', '#ff5c8a', '#3ddc97', '#ffc94d', '#eef0fa'];
+  const pieces = Array.from({ length: 120 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * canvas.height * 0.3,
+    r: 4 + Math.random() * 5,
+    vy: 2 + Math.random() * 3,
+    vx: -1.5 + Math.random() * 3,
+    rot: Math.random() * 360,
+    vrot: -6 + Math.random() * 12,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  let frames = 0;
+  const maxFrames = 150;
+  function frame() {
+    frames++;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+      ctx.restore();
+    });
+    if (frames < maxFrames) {
+      requestAnimationFrame(frame);
+    } else {
+      canvas.classList.add('hidden');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+  requestAnimationFrame(frame);
 }
 </script>
 </body>
