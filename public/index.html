@@ -364,8 +364,8 @@ socket.on('game:yourWord', ({ word, isImposter }) => {
   const card = $('word-card');
   card.classList.remove('imposter', 'crew', 'revealed');
   card.classList.add(isImposter ? 'imposter' : 'crew');
-  $('word-role').textContent = isImposter ? "You're the imposter — your word" : 'Your word';
-  $('word-text').textContent = word;
+  $('word-role').textContent = isImposter ? "You're the imposter" : 'Your word';
+  $('word-text').textContent = isImposter ? "Listen closely and blend in — you don't get a word." : word;
   renderPlayingList();
 });
 

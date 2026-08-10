@@ -134,8 +134,11 @@ io.on('connection', (socket) => {
     room.votes = new Map();
 
     players.forEach(p => {
-      const word = p.id === room.imposterId ? room.wordPair[1] : room.wordPair[0];
-      io.to(p.id).emit('game:yourWord', { word, isImposter: p.id === room.imposterId });
+      const isImposter = p.id === room.imposterId;
+      io.to(p.id).emit('game:yourWord', {
+        word: isImposter ? null : room.wordPair[0],
+        isImposter
+      });
     });
 
     cb && cb({ ok: true });
