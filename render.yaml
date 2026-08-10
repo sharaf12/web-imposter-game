@@ -1,8 +1,10 @@
 services:
   - type: web
-    name: imposter-word-game
+    name: web-imposter-game
     env: node
     plan: free
+    branch: main
+    autoDeploy: true
     buildCommand: npm install
     startCommand: npm start
     envVars:
